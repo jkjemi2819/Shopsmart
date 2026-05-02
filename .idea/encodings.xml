@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/ai-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/analytics-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/gateway-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/loyalty-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/offer-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/order-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/product-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/shop-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/shop-smart-backend/user-service/src/main/java" charset="UTF-8" />
+  </component>
+</project>
