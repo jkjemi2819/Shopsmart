@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface LoyaltyRepository extends JpaRepository<Loyalty, Long> {
 
-    Optional<Loyalty> findByUserId(Long userId);
+    // ✅ ADD THIS METHOD
+    Optional<Loyalty> findByUserIdAndShopId(Long userId, Long shopId);
 }

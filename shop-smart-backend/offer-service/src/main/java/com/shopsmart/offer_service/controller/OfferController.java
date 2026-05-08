@@ -39,6 +39,13 @@ public class OfferController {
         return ResponseEntity.ok(service.getOfferById(id));
     }
 
+    // 🔥 NEW: PERSONALIZED OFFER (STEP 3)
+    @GetMapping("/personalized")
+    public ResponseEntity<Offer> getPersonalizedOffer(@RequestParam Long userId,
+                                                      @RequestParam Long shopId){
+        return ResponseEntity.ok(service.getPersonalizedOffer(userId, shopId));
+    }
+
     // ✅ DELETE OFFER
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteOffer(@PathVariable Long id){

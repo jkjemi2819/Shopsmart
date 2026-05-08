@@ -29,10 +29,10 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getServletPath();
+        String path = request.getRequestURI();
 
-        // ✅ Allow public APIs
-        if (path.equals("/users/register") || path.equals("/users/login")) {
+        // ✅🔥 VERY IMPORTANT: skip ALL user APIs (fix for Feign)
+        if (path.startsWith("/users/")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -42,7 +42,6 @@ public class JwtFilter extends OncePerRequestFilter {
         try {
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
 
-                // 🔥 FIX 1: trim token
                 String token = authHeader.substring(7).trim();
 
                 if (jwtUtil.isTokenValid(token)) {
@@ -64,7 +63,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // 🔥 FIX 2: never break request
             System.out.println("JWT Error: " + e.getMessage());
         }
 

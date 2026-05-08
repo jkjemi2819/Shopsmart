@@ -26,15 +26,26 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/users/register", "/users/login").permitAll()
+                        // ✅ PUBLIC APIs (NO TOKEN REQUIRED)
+                        .requestMatchers(
+                                "/users/register",
+                                "/users/login",
+                                "/users/**"   // 🔥 IMPORTANT for Feign (Shop Service call)
+                        ).permitAll()
+
+                        // Swagger (optional)
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**").permitAll()
+
+                        // All others secured
                         .anyRequest().authenticated()
                 )
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                );
+                )
 
-        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                // 🔥 Add JWT filter AFTER config
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

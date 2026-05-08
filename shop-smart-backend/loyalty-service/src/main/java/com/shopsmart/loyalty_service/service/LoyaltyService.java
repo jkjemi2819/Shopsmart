@@ -16,80 +16,127 @@ public class LoyaltyService {
     @Autowired
     private RestTemplate restTemplate;
 
-    // ✅ ADD POINTS USING SHOP RULE
-    public Loyalty addPoints(Long userId, Long shopId, double purchaseAmount){
+    // ✅ ADD POINTS (USER + SHOP)
+    public Loyalty addPoints(Long userId, Long shopId, double purchaseAmount) {
 
         int points = calculatePoints(shopId, purchaseAmount);
 
-        Loyalty loyalty = repo.findByUserId(userId)
+        Loyalty loyalty = repo.findByUserIdAndShopId(userId, shopId)
                 .orElseGet(() -> {
                     Loyalty newLoyalty = new Loyalty();
                     newLoyalty.setUserId(userId);
+                    newLoyalty.setShopId(shopId);
                     newLoyalty.setPoints(0);
-                    newLoyalty.setTier("Bronze"); // ✅ default
+                    newLoyalty.setTier("BRONZE");
                     return newLoyalty;
                 });
 
         loyalty.setPoints(loyalty.getPoints() + points);
 
-        // ✅ UPDATE TIER
+        // 🔥 ALWAYS UPDATE TIER
         loyalty.setTier(calculateTier(loyalty.getPoints()));
 
         return repo.save(loyalty);
     }
 
-    // ✅ CALCULATE POINTS FROM SHOP RULE
-    public int calculatePoints(Long shopId, double purchaseAmount){
+    // ✅ CALCULATE POINTS FROM RULE
+    public int calculatePoints(Long shopId, double purchaseAmount) {
 
-        String url = "http://localhost:8082/loyalty-rule/" + shopId;
+        try {
+            String url = "http://LOYALTY-SERVICE/loyalty-rule/" + shopId;
 
-        LoyaltyRuleDTO rule = restTemplate.getForObject(url, LoyaltyRuleDTO.class);
+            LoyaltyRuleDTO rule = restTemplate.getForObject(url, LoyaltyRuleDTO.class);
 
-        if(rule == null){
+            if (rule == null) return 0;
+
+            return (int) ((purchaseAmount / rule.getAmount()) * rule.getPointsPerAmount());
+
+        } catch (Exception e) {
             return 0;
         }
-
-        return (int)((purchaseAmount / rule.getAmount()) * rule.getPointsPerAmount());
     }
 
-    // ✅ GET POINTS
-    public Loyalty getPoints(Long userId){
+    // ✅ GET FULL LOYALTY
+    public Loyalty getPoints(Long userId, Long shopId) {
 
-        return repo.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User loyalty not found"));
+        return repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Loyalty not found"));
+    }
+
+    // 🔥 NEW: GET ONLY TIER (STEP 6)
+    public String getTier(Long userId, Long shopId) {
+
+        Loyalty loyalty = repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Loyalty not found"));
+
+        return loyalty.getTier();
+    }
+
+    // 🔥 NEW: VALIDATE & REFRESH TIER
+    public String validateTier(Long userId, Long shopId) {
+
+        Loyalty loyalty = repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Loyalty not found"));
+
+        String newTier = calculateTier(loyalty.getPoints());
+
+        // update if mismatch
+        if (!loyalty.getTier().equals(newTier)) {
+            loyalty.setTier(newTier);
+            repo.save(loyalty);
+        }
+
+        return newTier;
     }
 
     // ✅ REDEEM POINTS
-    public Loyalty redeem(Long userId, int points){
+    public Loyalty redeem(Long userId, Long shopId, int points) {
 
-        Loyalty loyalty = repo.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("User loyalty not found"));
+        Loyalty loyalty = repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Loyalty not found"));
 
-        if(points <= 0){
+        if (points <= 0) {
             throw new RuntimeException("Invalid redeem amount");
         }
 
-        if(loyalty.getPoints() < points){
+        if (loyalty.getPoints() < points) {
             throw new RuntimeException("Not enough points");
         }
 
         loyalty.setPoints(loyalty.getPoints() - points);
 
-        // ✅ UPDATE TIER AFTER REDEEM
+        // 🔥 UPDATE TIER AFTER REDEEM
         loyalty.setTier(calculateTier(loyalty.getPoints()));
 
         return repo.save(loyalty);
     }
 
-    // ✅ TIER CALCULATION LOGIC
-    private String calculateTier(int points){
+    // ✅ UPDATE
+    public Loyalty updateLoyalty(Long userId, Long shopId, Loyalty updated) {
 
-        if(points > 500){
-            return "Gold";
-        } else if(points > 100){
-            return "Silver";
-        } else {
-            return "Bronze";
-        }
+        Loyalty existing = repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Not found"));
+
+        existing.setPoints(updated.getPoints());
+        existing.setTier(calculateTier(updated.getPoints())); // 🔥 FIX
+
+        return repo.save(existing);
+    }
+
+    // ✅ DELETE
+    public void deleteLoyalty(Long userId, Long shopId) {
+
+        Loyalty loyalty = repo.findByUserIdAndShopId(userId, shopId)
+                .orElseThrow(() -> new RuntimeException("Not found"));
+
+        repo.delete(loyalty);
+    }
+
+    // ✅ TIER LOGIC
+    private String calculateTier(int points) {
+
+        if (points > 500) return "GOLD";
+        else if (points > 100) return "SILVER";
+        else return "BRONZE";
     }
 }

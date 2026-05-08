@@ -19,7 +19,12 @@ public class Order {
 
     private Double totalAmount;
 
+    // ✅ Stores calculated loyalty points
     private int earnedPoints;
+
+    // 🔥 FIX: use Integer instead of int (to avoid default 0 issues)
+    @Transient
+    private Integer pointsUsed;
 
     private LocalDateTime createdAt;
 }

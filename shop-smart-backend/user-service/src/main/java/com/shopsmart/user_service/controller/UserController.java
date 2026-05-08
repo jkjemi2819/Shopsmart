@@ -13,6 +13,8 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/users")
+@CrossOrigin(origins = "http://localhost:5173") // 🔥 ADD THIS
+
 public class UserController {
 
     private final UserService service;

@@ -5,14 +5,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class TierService {
 
-    public String getTier(int totalPoints) {
+    public enum Tier {
+        GOLD, SILVER, BRONZE
+    }
+
+    public Tier getTier(int totalPoints) {
 
         if (totalPoints >= 1000) {
-            return "GOLD";
+            return Tier.GOLD;
         } else if (totalPoints >= 500) {
-            return "SILVER";
+            return Tier.SILVER;
         } else {
-            return "BRONZE";
+            return Tier.BRONZE;
         }
     }
 }

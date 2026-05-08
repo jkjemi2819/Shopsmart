@@ -4,7 +4,12 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 @Entity
-@Table(name = "loyalty")
+@Table(
+        name = "loyalty",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"userId", "shopId"})
+        }
+)
 @Data
 public class Loyalty {
 
@@ -12,13 +17,19 @@ public class Loyalty {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    // ✅ User
+    @Column(nullable = false)
     private Long userId;
 
+    // 🔥 NEW: Shop-wise tracking
+    @Column(nullable = false)
+    private Long shopId;
+
+    // ✅ Points per shop
     @Column(nullable = false)
     private int points = 0;
 
-    // ✅ NEW: Loyalty Tier
+    // ✅ Loyalty Tier (can be per shop or overall later)
     @Column(nullable = false)
     private String tier = "Bronze";
 }

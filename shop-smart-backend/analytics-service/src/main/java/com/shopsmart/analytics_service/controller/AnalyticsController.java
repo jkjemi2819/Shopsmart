@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/analytics")
@@ -26,9 +27,18 @@ public class AnalyticsController {
         return ResponseEntity.ok(service.getTopCustomers());
     }
 
-    // ✅ FASTEST-SELLING ITEMS (Top Products)
+    // ✅ TOP PRODUCTS
     @GetMapping("/top-products")
     public ResponseEntity<List<Long>> getTopProducts(){
         return ResponseEntity.ok(service.getTopProducts());
+    }
+
+    // 🔥 NEW: CUSTOMER DASHBOARD (STEP 5)
+    @GetMapping("/dashboard")
+    public ResponseEntity<Map<String, Object>> getDashboard(
+            @RequestParam Long userId,
+            @RequestParam Long shopId
+    ){
+        return ResponseEntity.ok(service.getDashboard(userId, shopId));
     }
 }
